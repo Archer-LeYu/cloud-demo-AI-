@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  # MySQL
+  mysql:
+    image: mysql:8.0
+    container_name: claude-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: claude_product
+      MYSQL_USER: claude
+      MYSQL_PASSWORD: claude
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./sql:/docker-entrypoint-initdb.d
+    command: --default-authentication-plugin=mysql_native_password
+    networks:
+      - claude-network
+
+  # Nacos
+  nacos:
+    image: nacos/nacos-server:v2.3.0
+    container_name: claude-nacos
+    environment:
+      MODE: standalone
+      NACOS_SERVER_PORT: 8848
+      NACOS_APPLICATION_PORT: 8848
+      SPRING_DATASOURCE_PLATFORM: mysql
+      MYSQL_SERVICE_HOST: mysql
+      MYSQL_SERVICE_PORT: 3306
+      MYSQL_SERVICE_DB_NAME: nacos_config
+      MYSQL_SERVICE_USER: claude
+      MYSQL_SERVICE_PASSWORD: claude
+    ports:
+      - "8848:8848"
+    depends_on:
+      - mysql
+    volumes:
+      - nacos_data:/home/nacos/data
+    networks:
+      - claude-network
+
+volumes:
+  mysql_data:
+  nacos_data:
+
+networks:
+  claude-network:
+    driver: bridge

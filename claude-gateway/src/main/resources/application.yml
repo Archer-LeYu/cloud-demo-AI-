@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: claude-gateway
+  main:
+    web-application-type: reactive
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        - id: claude-product
+          uri: lb://claude-product
+          predicates:
+            - Path=/product/**
+        - id: claude-order
+          uri: lb://claude-order
+          predicates:
+            - Path=/order/**
+          filters:
+            - StripPrefix=1
+  web:
+    cors:
+      allowed-origins: "*"
+      allowed-methods: "*"
+      allowed-headers: "*"
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+
+# 日志配置
+logging:
+  level:
+    org.springframework.cloud.gateway: debug
